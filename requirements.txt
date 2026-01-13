@@ -1,0 +1,37 @@
+# YouTube Intelligence Pipeline - Production Dependencies
+
+# Web Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+
+# Data Validation
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# Vector Database
+numpy<2.0.0  # ChromaDB 0.4.22 requires NumPy 1.x
+chromadb==0.4.22
+
+# AI/ML
+anthropic==0.18.1
+
+# Data Processing
+pyyaml==6.0.1
+feedparser==6.0.11
+
+# Google API (for Gmail integration)
+google-auth==2.27.0
+google-auth-oauthlib==1.2.0
+google-auth-httplib2==0.2.0
+google-api-python-client==2.116.0
+
+# YouTube/Media
+yt-dlp>=2025.1.1
+
+# Utilities
+python-dateutil==2.8.2
+requests==2.31.0
+
+# Logging and Monitoring
+structlog==24.1.0

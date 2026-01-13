@@ -1,0 +1,84 @@
+# Default Prompt Templates for YouTube Intelligence Pipeline
+#
+# These prompts can be overridden per-tenant by creating:
+#   {tenant_path}/config/prompts.yaml
+#
+# Available variables for interpolation:
+# - fact_extraction: {chunk_text}
+# - summary: {title}, {channel}, {facts_text}
+# - entity_extraction: {transcript}
+# - categorization: {summary}
+
+# Fact Extraction Prompt (Layer 1 - Haiku)
+# Used to extract key facts from transcript chunks
+fact_extraction_prompt: |
+  Extract 3-5 key facts from this transcript segment. Be specific and include any mentioned tools, techniques, or insights.
+
+  Transcript:
+  {chunk_text}
+
+  Output as a bullet list of facts.
+
+# Summary Generation Prompt (Layer 2 - Sonnet)
+# Used to synthesize facts into comprehensive summary
+summary_prompt: |
+  You are summarizing a YouTube video for a technical audience.
+
+  Video: {title} by {channel}
+
+  Key facts extracted from the transcript:
+  {facts_text}
+
+  Generate:
+  1. A 150-175 word summary capturing the main points
+  2. 3-5 actionable takeaways (things the viewer should do or remember)
+  3. 3-5 topic tags (e.g., AI, Python, Machine Learning, DevOps)
+
+  Format as JSON:
+  {{"summary": "...", "takeaways": ["...", "..."], "topics": ["...", "..."]}}
+
+# Entity Extraction Prompt (Future - Not yet implemented)
+# Used to extract structured entities from transcripts
+entity_extraction_prompt: |
+  Extract entities from this YouTube video transcript:
+  {transcript}
+
+  Return JSON with:
+  - tools: Software tools, libraries, frameworks mentioned
+  - repos: GitHub repositories or code projects
+  - papers: Academic papers or research mentioned
+  - people: Notable people mentioned (authors, researchers, developers)
+  - companies: Companies or organizations mentioned
+
+  Format:
+  {{
+    "tools": ["tool1", "tool2"],
+    "repos": ["owner/repo1", "owner/repo2"],
+    "papers": ["Paper Title 1", "Paper Title 2"],
+    "people": ["Person 1", "Person 2"],
+    "companies": ["Company 1", "Company 2"]
+  }}
+
+# Categorization Prompt (Future - Not yet implemented)
+# Used to categorize videos by content type
+categorization_prompt: |
+  Categorize this YouTube video based on its summary and topics.
+
+  Summary:
+  {summary}
+
+  Topics:
+  {topics}
+
+  Choose the most appropriate category:
+  - AI/ML: Machine learning, AI research, neural networks
+  - Programming: General programming, algorithms, code tutorials
+  - DevOps: Infrastructure, deployment, CI/CD, containers
+  - Web Development: Frontend, backend, web frameworks
+  - Data Engineering: Data pipelines, databases, data processing
+  - Cloud: AWS, GCP, Azure, cloud architecture
+  - Security: Cybersecurity, encryption, vulnerabilities
+  - Career: Job advice, interviews, career development
+  - Other: Content that doesn't fit above categories
+
+  Return only the category name.

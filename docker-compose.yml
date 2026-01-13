@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # YouTube Intelligence API Service
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: youtube-intelligence-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persistent data storage
+      - ./data:/data
+      # Optional: Mount logs directory
+      - ./logs:/app/logs
+    environment:
+      - DATA_ROOT=/data
+      - LOG_LEVEL=INFO
+      - YOUTUBE_API_KEYS=${YOUTUBE_API_KEYS}
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - youtube-intelligence
+
+  # Optional: Redis for background task queue (Celery)
+  # Uncomment if you want to add async pipeline execution
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis-data:/data
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+
+  # worker:
+  #   build: .
+  #   command: celery -A src.youtube_intelligence.tasks worker --loglevel=info
+  #   volumes:
+  #     - ./data:/data
+  #   environment:
+  #     - DATA_ROOT=/data
+  #     - CELERY_BROKER_URL=redis://redis:6379/0
+  #   depends_on:
+  #     - redis
+  #   restart: unless-stopped
+
+networks:
+  youtube-intelligence:
+    driver: bridge
+
+volumes:
+  youtube_data:
+    driver: local

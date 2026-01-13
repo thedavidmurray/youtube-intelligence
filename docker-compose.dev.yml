@@ -1,0 +1,37 @@
+version: '3.8'
+
+# Development overrides for docker-compose.yml
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Optional: Add build args for development
+      args:
+        - ENVIRONMENT=development
+
+    # Mount source code for hot-reload
+    volumes:
+      - ./src:/app/src:ro
+      - ./data:/data
+      - ./logs:/app/logs
+
+    # Development environment variables
+    environment:
+      - LOG_LEVEL=DEBUG
+      - PYTHONUNBUFFERED=1
+      - YOUTUBE_API_KEYS=dev-key-123
+      - FASTAPI_DEBUG=1
+
+    # Enable auto-reload in development
+    command: uvicorn src.youtube_intelligence.api.main:app --host 0.0.0.0 --port 8000 --reload
+
+    # Optional: Expose debugger port
+    ports:
+      - "8000:8000"
+      - "5678:5678"  # Python debugger port
+
+    # Override restart policy for development
+    restart: "no"
