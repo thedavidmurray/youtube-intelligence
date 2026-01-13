@@ -250,31 +250,22 @@ curl "http://localhost:8000/api/v1/tenants/my-workspace/search?query=Claude+Code
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                     YOUR INFRASTRUCTURE                      │
-│                                                             │
-│   ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    │
-│   │   FastAPI   │    │   yt-dlp    │    │  ChromaDB   │    │
-│   │   REST API  │───▶│ Transcripts │───▶│  Vectors    │    │
-│   └─────────────┘    └─────────────┘    └─────────────┘    │
-│          │                                     │            │
-│          ▼                                     ▼            │
-│   ┌─────────────┐                      ┌─────────────┐     │
-│   │   SQLite    │                      │  Obsidian   │     │
-│   │  Registry   │                      │   Vault     │     │
-│   └─────────────┘                      └─────────────┘     │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                    External APIs
-                            │
-            ┌───────────────┼───────────────┐
-            ▼               ▼               ▼
-      ┌──────────┐   ┌──────────┐   ┌──────────┐
-      │ YouTube  │   │ Anthropic│   │  Gmail   │
-      │   RSS    │   │  Claude  │   │ (digest) │
-      └──────────┘   └──────────┘   └──────────┘
+```mermaid
+flowchart TB
+    subgraph infra["YOUR INFRASTRUCTURE"]
+        API[FastAPI<br/>REST API] --> YT[yt-dlp<br/>Transcripts]
+        YT --> Chroma[ChromaDB<br/>Vectors]
+        API --> SQLite[SQLite<br/>Registry]
+        Chroma --> Obsidian[Obsidian<br/>Vault]
+    end
+
+    subgraph external["External APIs"]
+        RSS[YouTube<br/>RSS]
+        Claude[Anthropic<br/>Claude]
+        Gmail[Gmail<br/>digest]
+    end
+
+    infra --> external
 ```
 
 ---
